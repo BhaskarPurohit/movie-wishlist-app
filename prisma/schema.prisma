@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  email        String    @unique
+  username     String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  wishlists    Wishlist[]
+  
+  @@map("users")
+}
+
+model Movie {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  releaseYear Int
+  genres      String[]
+  director    String
+  cast        String[]
+  tmdbId      Int?      @unique
+  createdAt   DateTime  @default(now())
+  wishlists   Wishlist[]
+  
+  @@map("movies")
+}
+
+model Wishlist {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  movieId   String   @db.ObjectId
+  status    String   @default("Want to Watch") // "Want to Watch" or "Watched"
+  rating    Int?     @db.Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, movieId])
+  @@map("wishlists")
+}
